@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+/*
+  Palet warna dashboard.
+  Setiap --color-<nama> otomatis jadi class Tailwind:
+  bg-<nama>, text-<nama>, border-<nama>, ring-<nama>, dll.
+*/
+@theme {
+  --color-background: #140a0a; /* background halaman */
+  --color-card: #382222;       /* background card */
+  --color-navbar: #140a0a;     /* background navbar atas */
+  --color-sidebar: #1e1111;    /* background sidebar kiri */
+  --color-primary: #f0e6e6;    /* teks utama (terang) */
+  --color-accent: #e2b69e;     /* aksen: judul, ikon, tombol, highlight */
+  --color-muted: #9c7c6b;      /* border input, tombol aktif, shadow */
+
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-primary antialiased;
+  }
+}
