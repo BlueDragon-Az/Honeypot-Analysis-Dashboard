@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import Logo from "../assets/Logo.svg";
 
 type NavbarProps = {
   breadcrumbs: string[]
+  onLogoClick?: () => void
 }
 
-function Navbar({ breadcrumbs }: NavbarProps) {
+function Navbar({ breadcrumbs, onLogoClick }: NavbarProps) {
   const [isFullscreen, setIsFullscreen] = useState(false)
 
   useEffect(() => {
@@ -24,9 +26,14 @@ function Navbar({ breadcrumbs }: NavbarProps) {
   return (
     <header className="h-14 shrink-0 flex items-center gap-4 bg-navbar px-4 relative z-10 shadow-[0_2px_4px_--theme(--color-muted/20%)]">
       {/* Logo */}
-      <div className="w-8 h-8 rounded-md bg-primary text-background text-[10px] font-semibold flex items-center justify-center">
-        icon
-      </div>
+      <button 
+        type='button'
+        onClick={onLogoClick}
+        title='Back to Dashboard' 
+        className="w-8 h-8 rounded-md bg-primary text-background text-[10px] font-semibold flex items-center justify-center"
+      >
+        <img src={Logo} alt='Logo' className='w-full h-full object-contain' />
+      </button>
 
       {/* Breadcrumb */}
       {/*

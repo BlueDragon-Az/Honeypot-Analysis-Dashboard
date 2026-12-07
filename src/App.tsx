@@ -2,39 +2,121 @@ import { useState } from 'react'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import FilterBar from './components/FilterBar'
+import AttackHistogram from './attackHistogram'
+import AttackOriginMap from './attackOriginMap'
+import TopAttackerIps from './topAttackerIP'
+import TopTargetedPorts from './topTargetedPort'
+import RecentBadHosts from './recentBadHosts'
+import RecentAttackLogs from './recentAttackLogs'
 
 function App() {
   const [activeMenu, setActiveMenu] = useState('dashboard')
+  const [severityFilter, setSeverityFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
   return (
     <div className="h-screen flex flex-col bg-background text-primary">
-      <Navbar breadcrumbs={['Dashboard', 'T-Pot']} />
+      <Navbar 
+        breadcrumbs={['Dashboard', 'T-Pot']} 
+        onLogoClick={() => setActiveMenu('dashboard')}
+      />
 
       <div className="flex flex-1 min-h-0">
         <Sidebar active={activeMenu} onSelect={setActiveMenu} />
 
         {/* Konten halaman */}
-        <main className="flex-1 overflow-y-auto p-6">
-          <FilterBar />
+        <main className="flex-1 overflow-y-auto p-6 space-y-5">
+          {activeMenu === 'dashboard' && (
+            <>
+              <FilterBar />
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="bg-card rounded-2xl p-5">
-              <p className="text-sm">Total Attacks</p>
-              <p className="mt-2 text-4xl font-semibold text-accent">67,676</p>
+              <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="bg-card rounded-2xl p-5">
+                  <p className="text-sm">Total Attacks</p>
+                  <p className="mt-2 text-4xl font-semibold text-accent">67,676</p>
+                </div>
+                <div className="bg-card rounded-2xl p-5">
+                  <p className="text-sm">Unique Source IP</p>
+                  <p className="mt-2 text-4xl font-semibold text-accent">4,218</p>
+                </div>
+                <div className="bg-card rounded-2xl p-5">
+                  <p className="text-sm">Bad Host Alerts</p>
+                  <p className="mt-2 text-4xl font-semibold text-accent">312</p>
+                </div>
+                <div className="bg-card rounded-2xl p-5">
+                  <p className="text-sm">Top Targeted Service</p>
+                  <p className="mt-2 text-2xl font-semibold text-accent">SSH - Cowrie</p>
+                </div>
+              </div>
+
+              <AttackHistogram
+                onGroupByChange={(group) => console.log('Group by:', group)}
+                onSelectBar={(point) => console.log('Selected bar:', point)}
+              />
+
+              <AttackOriginMap
+                onSelectCountry={(country) => console.log('Selected country:', country)}
+              />
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                <TopAttackerIps onSelectIp={(item) => console.log('Selected IP:', item)} />
+                <TopTargetedPorts onSelectPort={(item) => console.log('Selected Port:', item)} />
+              </div>
+
+              <RecentBadHosts />
+
+              <RecentAttackLogs />
+            </>
+          )}
+
+          {activeMenu === 'discover' && (
+            <div className='space-y-5'>
+              <FilterBar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                severityFilter={severityFilter}
+                onSeverityChange={setSeverityFilter}
+                onClearSeverity={() => setSeverityFilter('all')}
+              />
+
+              <div className='grid gap-5 lg:grid-cols-2'>
+                <TopAttackerIps
+                  onSelectIp={(item) => console.log('Selected IP:', item)}
+                />
+                <RecentBadHosts
+                  severityFilter={severityFilter}
+                  searchQuery={searchQuery}
+                />
+              </div>
             </div>
-            <div className="bg-card rounded-2xl p-5">
-              <p className="text-sm">Unique Source IP</p>
-              <p className="mt-2 text-4xl font-semibold text-accent">4,218</p>
+          )}
+
+          {activeMenu === 'visualize' && (
+            <div className='space-y-5'>
+              <AttackHistogram
+                onGroupByChange={(group) => console.log('Group by:', group)}
+                onSelectBar={(point) => console.log('Selected bar:', point)}
+              />
+
+              <AttackOriginMap
+                onSelectCountry={(country) => console.log('Selected country:', country)}
+              />
             </div>
-            <div className="bg-card rounded-2xl p-5">
-              <p className="text-sm">Bad Host Alerts</p>
-              <p className="mt-2 text-4xl font-semibold text-accent">312</p>
+          )}
+
+          {activeMenu === 'log' && (
+            <div className='space-y-5'>
+              <FilterBar />
+              <RecentAttackLogs />
             </div>
-            <div className="bg-card rounded-2xl p-5">
-              <p className="text-sm">Top Targeted Service</p>
-              <p className="mt-2 text-2xl font-semibold text-accent">SSH - Cowrie</p>
+          )}
+
+          {activeMenu === 'devtools' && (
+            <div className='rounded-2xl border border-card bg-[#241414] p-5 text-xs text-accent'>
+              Developer Tools — inspect raw event JSON, test filters, atau switch mock dataset.
             </div>
-          </div>
+          )}
+
         </main>
       </div>
     </div>
