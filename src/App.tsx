@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
-import FilterBar from './components/FilterBar'
+import FilterBar, { type ActiveFilter } from './components/FilterBar'
 import AttackHistogram from './attackHistogram'
 import AttackOriginMap from './attackOriginMap'
 import TopAttackerIps from './topAttackerIP'
@@ -11,8 +11,15 @@ import RecentAttackLogs from './recentAttackLogs'
 
 function App() {
   const [activeMenu, setActiveMenu] = useState('dashboard')
-  const [severityFilter, setSeverityFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
+
+  // Severity diambil dari chip filter "Severity: High/Medium/Low"
+  const severityValue = activeFilters.find((f) => f.field === 'Severity')?.value.toLowerCase()
+  const severityFilter: 'all' | 'high' | 'medium' | 'low' =
+    severityValue === 'high' || severityValue === 'medium' || severityValue === 'low'
+      ? severityValue
+      : 'all'
 
   return (
     <div className="h-screen flex flex-col bg-background text-primary">
@@ -72,11 +79,8 @@ function App() {
           {activeMenu === 'discover' && (
             <div className='space-y-5'>
               <FilterBar
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                severityFilter={severityFilter}
-                onSeverityChange={setSeverityFilter}
-                onClearSeverity={() => setSeverityFilter('all')}
+                onSearch={setSearchQuery}
+                onFiltersChange={setActiveFilters}
               />
 
               <div className='grid gap-5 lg:grid-cols-2'>
@@ -86,6 +90,7 @@ function App() {
                 <RecentBadHosts
                   severityFilter={severityFilter}
                   searchQuery={searchQuery}
+                  filters={activeFilters}
                 />
               </div>
             </div>

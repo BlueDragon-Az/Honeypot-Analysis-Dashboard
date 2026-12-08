@@ -19,6 +19,7 @@ type RecentBadHostsProps = {
   onSelectHost?: (host: BadHostAlert | null) => void
   severityFilter?: 'all' | BadHostAlert['severity']
   searchQuery?: string
+  filters?: { field: string; value: string }[]
 }
 
 const DEFAULT_BAD_HOSTS: BadHostAlert[] = [
@@ -113,6 +114,7 @@ function RecentBadHosts({
   onSelectHost,
   severityFilter: externalSeverity,
   searchQuery = '',
+  filters = [],
 }: RecentBadHostsProps) {
   const [internalSelected, setInternalSelected] = useState<string | null>(null)
   const [localSeverityFilter, setLocalSeverityFilter] = useState<'all' | BadHostAlert['severity']>('all')
@@ -125,7 +127,25 @@ function RecentBadHosts({
     const q = searchQuery.trim().toLowerCase()
 
     return data.filter((item) => {
-      const matchSeverity = activeSeverity === 'all' || item.severity === activeSeverity
+      // Filter dari FilterBar (chip) DAN tombol severity lokal berlaku bersamaan
+      const matchSeverity =
+        (activeSeverity === 'all' || item.severity === activeSeverity) &&
+        (localSeverityFilter === 'all' || item.severity === localSeverityFilter)
+
+      const matchChips = filters.every((f) => {
+        const v = f.value.trim().toLowerCase()
+        switch (f.field) {
+          case 'Country':
+            return item.country.toLowerCase().includes(v) || item.code.toLowerCase() === v
+          case 'Source IP':
+            return item.ip.includes(v)
+          case 'Service':
+            return item.honeypot.toLowerCase().includes(v) || item.reason.toLowerCase().includes(v)
+          default:
+            return true // Severity sudah ditangani lewat activeSeverity
+        }
+      })
+
       const matchQuery =
         !q ||
         item.ip.toLowerCase().includes(q) ||
@@ -134,9 +154,9 @@ function RecentBadHosts({
         item.honeypot.toLowerCase().includes(q) ||
         item.reason.toLowerCase().includes(q)
 
-      return matchSeverity && matchQuery
+      return matchSeverity && matchChips && matchQuery
     })
-  }, [data, activeSeverity, searchQuery])
+  }, [data, activeSeverity, localSeverityFilter, searchQuery, filters])
 
   const handleSelect = (item: BadHostAlert) => {
     const next = activeId === item.id ? null : item.id
