@@ -41,7 +41,7 @@ function Sidebar({ active, onSelect }: SidebarProps) {
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        aria-label={expanded ? 'Tutup sidebar' : 'Buka sidebar'}
+        aria-label={expanded ? 'Close sidebar' : 'Open sidebar'}
         aria-expanded={expanded}
         className="mx-3 mb-4 flex h-10 w-10 items-center justify-center rounded-lg text-accent hover:bg-white/5"
       >
