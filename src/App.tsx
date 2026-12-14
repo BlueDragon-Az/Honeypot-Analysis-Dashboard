@@ -8,6 +8,7 @@ import TopAttackerIps from './topAttackerIP'
 import TopTargetedPorts from './topTargetedPort'
 import RecentBadHosts from './recentBadHosts'
 import RecentAttackLogs from './recentAttackLogs'
+import DeveloperTools from './DeveloperTools'
 
 function App() {
   const [activeMenu, setActiveMenu] = useState('dashboard')
@@ -117,8 +118,8 @@ function App() {
           )}
 
           {activeMenu === 'devtools' && (
-            <div className='rounded-2xl border border-card bg-[#241414] p-5 text-xs text-accent'>
-              Developer Tools — inspect raw event JSON, test filters, atau switch mock dataset.
+            <div className='space-y-5'>
+              <DeveloperTools />
             </div>
           )}
 
