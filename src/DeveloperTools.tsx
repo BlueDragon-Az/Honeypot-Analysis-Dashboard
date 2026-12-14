@@ -636,64 +636,6 @@ export default function DeveloperTools() {
 
       </section>
 
-      {/* EVENT GENERATOR */}
-      <section className={cardStyle}>
-
-        <div>
-          <h2 className="text-lg font-semibold text-[#eee6e6]">
-            Event Generator
-          </h2>
-
-          <p className="mt-1 text-sm text-[#977d6d]">
-            Generate simulated attack events for testing purposes.
-          </p>
-        </div>
-
-        <div className="mt-5 flex flex-wrap gap-3">
-
-          <button
-            className="rounded-xl border border-[#60443a] bg-[#49302b] px-5 py-2.5 text-sm font-medium text-accent transition hover:bg-[#60443a]"
-            onClick={generateEvent}
-          >
-            + Generate Attack Event
-          </button>
-
-          <label className={buttonStyle + ' cursor-pointer'}>
-            Import JSON File
-
-            <input
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={handleFileImport}
-            />
-          </label>
-
-          <button
-            className={buttonStyle}
-            disabled={!jsonInput.trim()}
-            onClick={importJSON}
-          >
-            Import Data
-          </button>
-
-        </div>
-
-        <div className="mt-5">
-          <label className="mb-2 block text-xs text-[#977d6d]">
-            JSON Input
-          </label>
-
-          <textarea
-            className={inputStyle + ' min-h-32 font-mono text-xs leading-5'}
-            placeholder="Paste your JSON event array here..."
-            value={jsonInput}
-            onChange={(e) => setJsonInput(e.target.value)}
-          />
-        </div>
-
-      </section>
-
       {/* SYSTEM STATUS */}
       <section className={cardStyle}>
 
