@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import FilterBar, { type ActiveFilter } from './components/FilterBar'
@@ -12,21 +12,7 @@ import AttackLogsPage from './AttackLogsPage'
 import DeveloperTools from './DeveloperTools'
 
 function App() {
-  const [route, setRoute] = useState(() => window.location.hash)
-
-  useEffect(() => {
-    const handleHashChange = () => setRoute(window.location.hash)
-    window.addEventListener('hashchange', handleHashChange)
-    return () => window.removeEventListener('hashchange', handleHashChange)
-  }, [])
-
-  const [, page, attackId] = route.split('/')
-  const activeMenu = page === 'logs' ? 'log' :
-    ['dashboard', 'discover', 'visualize', 'devtools'].includes(page) ? page : 'dashboard'
-
-  const setActiveMenu = (menu: string) => {
-    window.location.hash = menu === 'log' ? '/logs' : `/${menu}`
-  }
+  const [activeMenu, setActiveMenu] = useState('dashboard')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
 
@@ -40,9 +26,7 @@ function App() {
   return (
     <div className="h-screen flex flex-col bg-background text-primary">
       <Navbar 
-        breadcrumbs={activeMenu === 'log'
-          ? (attackId ? ['Log', 'Attack Details'] : ['Log', 'Attack Logs'])
-          : ['Dashboard', 'T-Pot']} 
+        breadcrumbs={['Dashboard', 'T-Pot']} 
         onLogoClick={() => setActiveMenu('dashboard')}
       />
 
@@ -50,7 +34,7 @@ function App() {
         <Sidebar active={activeMenu} onSelect={setActiveMenu} />
 
         {/* Konten halaman */}
-        <main key={route} className="flex-1 min-w-0 overflow-y-auto p-6 space-y-5">
+        <main className="flex-1 overflow-y-auto p-6 space-y-5">
           {activeMenu === 'dashboard' && (
             <>
               <FilterBar />
@@ -90,7 +74,7 @@ function App() {
 
               <RecentBadHosts />
 
-              <RecentAttackLogs getLogHref={(log) => `#/logs/${log.id}`} />
+              <RecentAttackLogs />
             </>
           )}
 
@@ -128,7 +112,10 @@ function App() {
           )}
 
           {activeMenu === 'log' && (
-            <AttackLogsPage attackId={attackId} />
+            <div className='space-y-5'>
+              <FilterBar />
+              <RecentAttackLogs />
+            </div>
           )}
 
           {activeMenu === 'devtools' && (
