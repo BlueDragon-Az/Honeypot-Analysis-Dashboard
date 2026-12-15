@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import FilterBar, { type ActiveFilter } from './components/FilterBar'
@@ -8,10 +8,24 @@ import TopAttackerIps from './topAttackerIP'
 import TopTargetedPorts from './topTargetedPort'
 import RecentBadHosts from './recentBadHosts'
 import RecentAttackLogs from './recentAttackLogs'
-import DeveloperTools from './DeveloperTools'
+import AttackLogsPage from './AttackLogsPage'
 
 function App() {
-  const [activeMenu, setActiveMenu] = useState('dashboard')
+  const [route, setRoute] = useState(() => window.location.hash)
+
+  useEffect(() => {
+    const handleHashChange = () => setRoute(window.location.hash)
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  const [, page, attackId] = route.split('/')
+  const activeMenu = page === 'logs' ? 'log' :
+    ['dashboard', 'discover', 'visualize', 'devtools'].includes(page) ? page : 'dashboard'
+
+  const setActiveMenu = (menu: string) => {
+    window.location.hash = menu === 'log' ? '/logs' : `/${menu}`
+  }
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
 
@@ -25,7 +39,9 @@ function App() {
   return (
     <div className="h-screen flex flex-col bg-background text-primary">
       <Navbar 
-        breadcrumbs={['Dashboard', 'T-Pot']} 
+        breadcrumbs={activeMenu === 'log'
+          ? (attackId ? ['Log', 'Attack Details'] : ['Log', 'Attack Logs'])
+          : ['Dashboard', 'T-Pot']} 
         onLogoClick={() => setActiveMenu('dashboard')}
       />
 
@@ -33,7 +49,7 @@ function App() {
         <Sidebar active={activeMenu} onSelect={setActiveMenu} />
 
         {/* Konten halaman */}
-        <main className="flex-1 overflow-y-auto p-6 space-y-5">
+        <main key={route} className="flex-1 min-w-0 overflow-y-auto p-6 space-y-5">
           {activeMenu === 'dashboard' && (
             <>
               <FilterBar />
@@ -73,7 +89,7 @@ function App() {
 
               <RecentBadHosts />
 
-              <RecentAttackLogs />
+              <RecentAttackLogs getLogHref={(log) => `#/logs/${log.id}`} />
             </>
           )}
 
@@ -111,15 +127,12 @@ function App() {
           )}
 
           {activeMenu === 'log' && (
-            <div className='space-y-5'>
-              <FilterBar />
-              <RecentAttackLogs />
-            </div>
+            <AttackLogsPage attackId={attackId} />
           )}
 
           {activeMenu === 'devtools' && (
-            <div className='space-y-5'>
-              <DeveloperTools />
+            <div className='rounded-2xl border border-card bg-[#241414] p-5 text-xs text-accent'>
+              Developer Tools — inspect raw event JSON, test filters, atau switch mock dataset.
             </div>
           )}
 
