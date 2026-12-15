@@ -8,6 +8,7 @@ import TopAttackerIps from './topAttackerIP'
 import TopTargetedPorts from './topTargetedPort'
 import RecentBadHosts from './recentBadHosts'
 import RecentAttackLogs from './recentAttackLogs'
+import AttackLogsPage from './AttackLogsPage'
 import DeveloperTools from './DeveloperTools'
 
 function App() {
