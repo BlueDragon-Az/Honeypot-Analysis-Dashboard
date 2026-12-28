@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import FilterBar, { type ActiveFilter } from './components/FilterBar'
@@ -15,6 +15,28 @@ function App() {
   const [activeMenu, setActiveMenu] = useState('dashboard')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
+  const [hash, setHash] = useState(window.location.hash)
+
+  // Route berbasis hash: #/logs (daftar) dan #/logs/<attackId> (detail)
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const logsMatch = hash.match(/^#\/logs(?:\/(.+))?$/)
+  const attackId = logsMatch?.[1] ? decodeURIComponent(logsMatch[1]) : undefined
+  const currentMenu = logsMatch ? 'log' : activeMenu
+
+  const handleSelectMenu = (menu: string) => {
+    setActiveMenu(menu)
+    if (menu === 'log') {
+      window.location.hash = '#/logs'
+    } else if (window.location.hash) {
+      history.pushState(null, '', window.location.pathname + window.location.search)
+      setHash('')
+    }
+  }
 
   // Severity diambil dari chip filter "Severity: High/Medium/Low"
   const severityValue = activeFilters.find((f) => f.field === 'Severity')?.value.toLowerCase()
@@ -27,15 +49,15 @@ function App() {
     <div className="h-screen flex flex-col bg-background text-primary">
       <Navbar 
         breadcrumbs={['Dashboard', 'T-Pot']} 
-        onLogoClick={() => setActiveMenu('dashboard')}
+        onLogoClick={() => handleSelectMenu('dashboard')}
       />
 
       <div className="flex flex-1 min-h-0">
-        <Sidebar active={activeMenu} onSelect={setActiveMenu} />
+        <Sidebar active={currentMenu} onSelect={handleSelectMenu} />
 
         {/* Konten halaman */}
         <main className="flex-1 overflow-y-auto p-6 space-y-5">
-          {activeMenu === 'dashboard' && (
+          {currentMenu === 'dashboard' && (
             <>
               <FilterBar />
 
@@ -74,11 +96,11 @@ function App() {
 
               <RecentBadHosts />
 
-              <RecentAttackLogs />
+              <RecentAttackLogs getLogHref={(log) => `#/logs/${log.id}`} />
             </>
           )}
 
-          {activeMenu === 'discover' && (
+          {currentMenu === 'discover' && (
             <div className='space-y-5'>
               <FilterBar
                 onSearch={setSearchQuery}
@@ -98,7 +120,7 @@ function App() {
             </div>
           )}
 
-          {activeMenu === 'visualize' && (
+          {currentMenu === 'visualize' && (
             <div className='space-y-5'>
               <AttackHistogram
                 onGroupByChange={(group) => console.log('Group by:', group)}
@@ -111,14 +133,9 @@ function App() {
             </div>
           )}
 
-          {activeMenu === 'log' && (
-            <div className='space-y-5'>
-              <FilterBar />
-              <RecentAttackLogs />
-            </div>
-          )}
+          {currentMenu === 'log' && <AttackLogsPage attackId={attackId} />}
 
-          {activeMenu === 'devtools' && (
+          {currentMenu === 'devtools' && (
             <div className='space-y-5'>
               <DeveloperTools />
             </div>

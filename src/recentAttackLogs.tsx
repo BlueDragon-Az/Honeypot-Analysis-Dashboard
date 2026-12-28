@@ -1,119 +1,17 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Search, Terminal } from 'lucide-react'
 
-export type AttackLogEntry = {
-  id: string
-  timestamp: string
-  sourceIp: string
-  country: string
-  code: string
-  honeypot: string
-  port: number
-  protocol: 'TCP' | 'UDP'
-  event: string
-  severity: 'high' | 'medium' | 'low'
-  details?: string
-}
+import { DEFAULT_ATTACK_LOGS, formatAttackTimestamp, getSeverityBadge, type AttackLogEntry } from './attackLogData'
+
+export type { AttackLogEntry } from './attackLogData'
 
 type RecentAttackLogsProps = {
   logs?: AttackLogEntry[]
   onSelectLog?: (log: AttackLogEntry) => void
+  getLogHref?: (log: AttackLogEntry) => string
 }
 
-const DEFAULT_ATTACK_LOGS: AttackLogEntry[] = [
-  {
-    id: 'log-1',
-    timestamp: '2026-12-08 06:04:19',
-    sourceIp: '185.220.101.42',
-    country: 'United States',
-    code: 'US',
-    honeypot: 'Cowrie',
-    port: 22,
-    protocol: 'TCP',
-    event: 'SSH login attempt (root / 123456)',
-    severity: 'high',
-    details: 'cowrie.login.failed — client version SSH-2.0-libssh2_1.11.0',
-  },
-  {
-    id: 'log-2',
-    timestamp: '2026-12-08 06:02:47',
-    sourceIp: '91.240.118.172',
-    country: 'Russia',
-    code: 'RU',
-    honeypot: 'Dionaea',
-    port: 445,
-    protocol: 'TCP',
-    event: 'SMB connection & negotiation probe',
-    severity: 'high',
-    details: 'dionaea.connection.tcp.accept — dialect SMB 2/3 negotiation',
-  },
-  {
-    id: 'log-3',
-    timestamp: '2026-12-08 05:59:12',
-    sourceIp: '45.155.205.233',
-    country: 'Turkey',
-    code: 'TR',
-    honeypot: 'Heralding',
-    port: 23,
-    protocol: 'TCP',
-    event: 'Telnet authentication capture',
-    severity: 'medium',
-    details: 'heralding.auth.telnet — username: admin',
-  },
-  {
-    id: 'log-4',
-    timestamp: '2026-12-08 05:56:05',
-    sourceIp: '113.161.88.19',
-    country: 'Vietnam',
-    code: 'VN',
-    honeypot: 'Snare',
-    port: 80,
-    protocol: 'TCP',
-    event: 'HTTP GET /wp-login.php probe',
-    severity: 'medium',
-    details: 'http.request — status: 404, scanner signature detected',
-  },
-  {
-    id: 'log-5',
-    timestamp: '2026-12-08 05:51:38',
-    sourceIp: '177.71.209.114',
-    country: 'Brazil',
-    code: 'BR',
-    honeypot: 'Honeytrap',
-    port: 3389,
-    protocol: 'TCP',
-    event: 'RDP connection attempt',
-    severity: 'low',
-    details: 'honeytrap.tcp — connection reset after banner exchange',
-  },
-]
-
-function getSeverityBadge(severity: AttackLogEntry['severity']) {
-  if (severity === 'high') {
-    return {
-      color: '#DD2020',
-      bg: 'rgba(221, 32, 32, 0.12)',
-      border: 'rgba(221, 32, 32, 0.35)',
-      label: 'High',
-    }
-  }
-  if (severity === 'medium') {
-    return {
-      color: '#E1A939',
-      bg: 'rgba(225, 169, 57, 0.12)',
-      border: 'rgba(225, 169, 57, 0.35)',
-      label: 'Medium',
-    }
-  }
-  return {
-    color: '#23B27B',
-    bg: 'rgba(35, 178, 123, 0.12)',
-    border: 'rgba(35, 178, 123, 0.35)',
-    label: 'Low',
-  }
-}
-
-function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog }: RecentAttackLogsProps) {
+function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog, getLogHref }: RecentAttackLogsProps) {
   const [query, setQuery] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
@@ -131,6 +29,10 @@ function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog }: RecentAtt
   }, [logs, query])
 
   const handleRowClick = (entry: AttackLogEntry) => {
+    if (getLogHref) {
+      window.location.assign(getLogHref(entry))
+      return
+    }
     setExpandedId((prev) => (prev === entry.id ? null : entry.id))
     onSelectLog?.(entry)
   }
@@ -182,9 +84,8 @@ function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog }: RecentAtt
               const isExpanded = expandedId === entry.id
 
               return (
-                <>
+                <Fragment key={entry.id}>
                   <tr
-                    key={entry.id}
                     onClick={() => handleRowClick(entry)}
                     className={`transition-colors cursor-pointer ${
                       isExpanded
@@ -193,7 +94,7 @@ function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog }: RecentAtt
                     }`}
                   >
                     <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-muted">
-                      {entry.timestamp}
+                      {formatAttackTimestamp(entry)}
                     </td>
                     <td className="whitespace-nowrap px-3.5 py-2.5 font-mono font-medium text-primary">
                       {entry.sourceIp}
@@ -209,7 +110,17 @@ function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog }: RecentAtt
                     <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-accent">
                       {entry.port}/{entry.protocol}
                     </td>
-                    <td className="px-3.5 py-2.5 text-primary">{entry.event}</td>
+                    <td className="px-3.5 py-2.5 text-primary">
+                      {getLogHref ? (
+                        <a
+                          href={getLogHref(entry)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-accent underline-offset-4 hover:underline focus-visible:underline"
+                        >
+                          {entry.event} <span aria-hidden="true">→</span>
+                        </a>
+                      ) : entry.event}
+                    </td>
                     <td className="whitespace-nowrap px-3.5 py-2.5">
                       <span
                         style={{
@@ -235,7 +146,7 @@ function RecentAttackLogs({ logs = DEFAULT_ATTACK_LOGS, onSelectLog }: RecentAtt
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               )
             })}
 
